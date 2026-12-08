@@ -9,10 +9,10 @@ The motivating use case: turning console output into colored, collapsible HTML t
 ```
 saved run3.png                                  <details>
   path:  \\server\data\run3.png        ──►      <summary style="color: #9e9e9e;">Console Log Output (Click to expand)</summary>
-  tags:  TDR, TWPA                              <pre style="white-space: pre-wrap;">
+  tags:  demo, run                              <pre style="white-space: pre-wrap;">
                                                 <span style="color: #4caf50;">saved</span> <span style="color: #00bcd4;">run3.png</span>
                                                   path:  \\server\data\run3.png
-                                                  tags:  TDR, TWPA</pre>
+                                                  tags:  demo, run</pre>
                                                 </details>
 ```
 
@@ -80,6 +80,9 @@ spruce --list                               # see every available rule
 | `md_table` | CSV, TSV or column-aligned text (eg. command output) -> Markdown table |
 | `html_table` | The same -> HTML table |
 | `kv_bullets` | `key: value` lines -> Markdown bullets with bold keys |
+| **Links** | |
+| `autolink` | Make URLs of any scheme (`https://`, `nebula://`, ...) and `[[wikilinks]]` clickable |
+| `autolink_paths` | Make Windows, network (`\\server\share`) and drive paths clickable `file:` links |
 | `code_fence` | Wrap text in a Markdown code block (`-s lang=python`) |
 | **Code** (needs `pip install "spruce-text[highlight]"`) | |
 | `code_html` | Syntax-highlighted code in a dark `<pre>` block (`-s language=rust`; default python) |
@@ -137,7 +140,7 @@ output = '<span style="color: #4caf50;">saved</span> <span style="color: #00bcd4
 | `regex` | Wrap matches or capture groups in styled tags | `[[patterns]]` with `regex`, `style` (whole match) and/or `styles` (per group) |
 | `wrap` | Add a prefix/suffix around everything | `prefix`, `suffix`, `[vars]` for `{placeholders}`, `html`, `strip`, `protect_blank_lines` |
 | `chain` | Run other rules in order | `rules = ["a", { rule = "b", vars = {...} }]`, `[vars]` |
-| `template` | Rewrite each regex match with a template | `[[patterns]]` with `regex`, `template` (`{1}`, `{name}`, `{var}`, `{1:>8}`); `html` |
+| `template` | Rewrite each regex match with a template | `[[patterns]]` with `regex`, `template` (`{1}`, `{name}`, `{var}`, `{1:>8}`, `{1!url}`); `html` |
 | `lines` | Filter and reshape lines | `keep`, `drop`, `blank_lines`, `head`, `tail`, `dedent`, `max_length`, `number`, `[[styles]]` |
 | `table` | CSV / TSV / aligned columns / Markdown -> table | `format`, `output` (`markdown`/`html`), `header`, `columns`, `align`, `pretty` |
 | `ansi` | Terminal color codes -> HTML | `strip_only`, `text_escapes`, `[palette]` |
@@ -149,6 +152,33 @@ A **style** can be a color (`"#4caf50"`, `"teal"`), raw CSS (`"font-weight: bold
 
 Every rule may have a `description` (shown in `--list`) and `[[examples]]` (checked by `--test`).
 `spruce --new NAME --type TYPE` creates a commented template for any type, with a working example.
+
+### Links
+
+Inside an HTML block (like `console_html`'s), Obsidian doesn't process Markdown, so `[text](url)`
+and `[[Note]]` stay plain text. Add `autolink` to a chain to turn them into real links:
+
+```toml
+rules = ["console_html", "autolink", "log_levels"]
+```
+
+Your own `template` rules can build links too. A field's conversion says how its value goes in:
+
+| Field | Inserted as |
+|---|---|
+| `{1}` | Text: HTML-escaped, and later rules can still style it |
+| `{1!url}` | A link address: percent-encoded, and protected so later rules can't break the link |
+| `{1!fileurl}` | A file path converted to a `file:` link (`C:\x` -> `file:///C:/x`) |
+| `{1!attr}` | A protected attribute value (`title="..."`, `data-href="..."`) |
+
+```toml
+[[patterns]]
+regex = 'ticket #(\d+)'
+template = '<a href="https://tracker.example.com/{1!url}">{0}</a>'
+```
+
+Whether a link opens depends on the app showing it. Custom schemes like `nebula://` need a program
+registered to handle them, and `file:` links (from `autolink_paths`) may be blocked or ask first.
 
 ### Script rules
 

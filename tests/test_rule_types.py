@@ -473,3 +473,83 @@ def test_missing_dependency_survives_chains(monkeypatch, tmp_path):
 	with pytest.raises(spruce.MissingDependency):
 		fmt("x", ["hl"])
 	assert spruce.check_examples("hl") == [(1, None, "x", "hl: highlight_code: needs Pygments")]
+
+
+##############################################################################
+# template conversions and autolinking
+##############################################################################
+
+class TestTemplateConversions:
+	def test_url_is_protected_markup(self):
+		rule = {"type": "template", "html": True, "patterns": [{"regex": r"\S+://\S+", "template": '<a href="{0!url}">{0}</a>'}]}
+		# A later rule matching inside the address only touches the visible text, never the href
+		out = fmt("go x://a/x b", [rule, {"type": "keywords", "keywords": {"x": "red"}}])
+		assert out == 'go <a href="x://a/x"><span style="color: red;">x</span>://a/<span style="color: red;">x</span></a> b'
+	
+	def test_url_escaping(self):
+		from spruce.ruletypes.template import to_url
+		assert to_url('https://a.com/p q?x=1&y="2"#f') == "https://a.com/p%20q?x=1&amp;y=%222%22#f"
+		assert to_url("https://a.com/%20done") == "https://a.com/%20done"  # already encoded: unchanged
+		assert to_url("javascript:alert(1)") == "javascript:alert(1)"  # escaping only; see autolink's scheme regex
+	
+	@pytest.mark.parametrize("path, url", [
+		(r"\\server\share\a b.txt", "file://server/share/a%20b.txt"),
+		(r"C:\Users\me\x.txt", "file:///C:/Users/me/x.txt"),
+		("/home/me/a b", "file:///home/me/a%20b"),
+		("rel/x y", "rel/x%20y"),
+		("file:///already/ok", "file:///already/ok"),
+	])
+	def test_file_url(self, path, url):
+		from spruce.ruletypes.template import to_file_url
+		assert to_file_url(path) == url
+	
+	def test_attr(self):
+		rule = {"type": "template", "html": True, "patterns": [{"regex": r"\w+", "template": '<i title="{0!attr}">.</i>'}]}
+		assert fmt("ab", [rule]) == '<i title="ab">.</i>'
+		rule["patterns"][0]["regex"] = r'"\w+"'
+		assert fmt('"ab"', [rule]) == '<i title="&quot;ab&quot;">.</i>'
+	
+	def test_python_conversions_and_spec(self):
+		rule = {"type": "template", "patterns": [{"regex": r"\w+", "template": "{0!r:>6}"}]}
+		assert fmt("ab", [rule]) == "  'ab'"
+	
+	def test_bad_conversion_and_braces(self):
+		with pytest.raises(spruce.RuleError, match="unknown conversion"):
+			fmt("a", [{"type": "template", "patterns": [{"regex": "a", "template": "{0!link}"}]}])
+		with pytest.raises(spruce.RuleError, match="unmatched brace"):
+			fmt("a", [{"type": "template", "patterns": [{"regex": "a", "template": "x { {0}"}]}])
+
+
+class TestAutolink:
+	def test_any_scheme_and_trailing_punctuation(self):
+		out = fmt("(see https://a.com/x), ftp://h/f; nebula://u@h/p~1.", ["autolink"])
+		assert out == ('(see <a href="https://a.com/x">https://a.com/x</a>), '
+			'<a href="ftp://h/f">ftp://h/f</a>; <a href="nebula://u@h/p~1">nebula://u@h/p~1</a>.')
+	
+	def test_not_a_url(self):
+		for text in ["a://", "x :// y", "3://x"]:
+			assert "<a " not in fmt(text, ["autolink"])
+	
+	def test_wikilinks(self):
+		out = fmt("[[A B|c]] and [[D]]", ["autolink"])
+		assert out == ('<a class="internal-link" data-href="A B" href="A%20B">c</a> and '
+			'<a class="internal-link" data-href="D" href="D">D</a>')
+	
+	def test_escapes_surrounding_text(self):
+		assert fmt("<b> https://a.com", ["autolink"]) == '&lt;b&gt; <a href="https://a.com">https://a.com</a>'
+	
+	def test_real_nebula_log(self):
+		log = ("saved run_042.graf\n"
+			"  uri:        nebula://user@example.com/project~1/S-00-0001/run_042.graf\n"
+			r"  path:       \\fileserver.example.org\share\data\run_042.graf" "\n"
+			"  session:    S-00-0001 \u2014 (no description)\n")
+		out = fmt(log, ["console_html", "autolink", {"type": "regex", "patterns": [{"regex": r"^(saved) (\S.*?)[ \t]*$", "styles": ["#4caf50", "#00bcd4"]}]}])
+		uri = "nebula://user@example.com/project~1/S-00-0001/run_042.graf"
+		assert f'uri:        <a href="{uri}">{uri}</a>\n' in out
+		assert '<span style="color: #00bcd4;">run_042.graf</span>' in out
+		assert r"\\fileserver.example.org\share" in out and "file:" not in out  # paths are left alone by autolink
+	
+	def test_paths(self):
+		out = fmt(r"at \\srv\share\a.graf, C:\x\y.txt; not\a\path", ["autolink_paths"])
+		assert out == (r'at <a href="file://srv/share/a.graf">\\srv\share\a.graf</a>, '
+			r'<a href="file:///C:/x/y.txt">C:\x\y.txt</a>; not\a\path')

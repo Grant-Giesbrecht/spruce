@@ -5,6 +5,7 @@ type = "chain"
 # Command-line values still win: spruce nebula_obsidian -s title="Port 3 saves" -c
 rules = [
 	{ rule = "console_html", vars = { title = "Nebula saves (click to expand)" } },
+	"autolink",       # makes the nebula:// URIs (and any other URLs) clickable
 	"nebula_saved",
 ]
 
@@ -19,6 +20,17 @@ output = """<details>
 <pre style="white-space: pre-wrap;">
 <span style="color: #4caf50;">saved</span> <span style="color: #00bcd4;">a.png</span>
   size:  1 KB</pre>
+</details>"""
+
+[[examples]]
+input = """saved a.png
+  uri:   nebula://user@example.com/project~1/S-00-0001/a.png
+"""
+output = """<details>
+<summary style="color: #9e9e9e;">Nebula saves (click to expand)</summary>
+<pre style="white-space: pre-wrap;">
+<span style="color: #4caf50;">saved</span> <span style="color: #00bcd4;">a.png</span>
+  uri:   <a href="nebula://user@example.com/project~1/S-00-0001/a.png">nebula://user@example.com/project~1/S-00-0001/a.png</a></pre>
 </details>"""
 
 [[examples]]

@@ -1,0 +1,20 @@
+description = "Make Windows, network (UNC) and absolute POSIX file paths clickable file: links"
+type = "template"
+html = true
+
+# Whether file: links open depends on the app showing the HTML: browsers and Obsidian may block
+# them or ask first. Paths containing spaces stop at the first space.
+
+# \\server\share\... (network paths)
+[[patterns]]
+regex = '''(?<![\w\\])\\\\[^\s\\<>"]+\\[^\s<>"]*[^\s<>".,;:!?)]'''
+template = '<a href="{0!fileurl}">{0}</a>'
+
+# C:\... (drive paths)
+[[patterns]]
+regex = '''\b[A-Za-z]:\\[^\s<>"]*[^\s<>".,;:!?)]'''
+template = '<a href="{0!fileurl}">{0}</a>'
+
+[[examples]]
+input = '''path: \\fileserver.example.org\share\data\a.graf and C:\Users\me\x.txt.'''
+output = '''path: <a href="file://fileserver.example.org/share/data/a.graf">\\fileserver.example.org\share\data\a.graf</a> and <a href="file:///C:/Users/me/x.txt">C:\Users\me\x.txt</a>.'''

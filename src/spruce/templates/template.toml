@@ -1,6 +1,9 @@
 # {{name}}: a "template" rule rewrites every regex match using a template.
 # Fields: {0} whole match, {1} {2}... groups, {name} named groups or rule variables.
 # Format specs work ({1:>8}); write {{ and }} for literal braces.
+# Conversions: {1!url} link address (for href/src), {1!fileurl} file path -> file: link,
+# {1!attr} other attribute values. These are protected: later rules can't change them.
+#   eg. template = '<a href="{0!url}">{0}</a>'   (with html = true)
 # The template's own text is markup (never escaped, invisible to later rules); the values filled in
 # stay text, so later rules can still style them.
 description = "Describe what {{name}} does (shown in spruce --list)"
