@@ -5,9 +5,10 @@ html = true
 # The address goes in with !url: percent-encoded and protected, so later rules can't break the
 # link. The visible text stays ordinary text, so other rules can still color it.
 
-# URLs with any scheme. A trailing . , ; : ! ? ) ] } is treated as punctuation, not part of the link.
+# URLs with any scheme except ones that can run code (javascript:, vbscript:, data:).
+# A trailing . , ; : ! ? ) ] } is treated as punctuation, not part of the link.
 [[patterns]]
-regex = '''\b[A-Za-z][A-Za-z0-9+.-]*://[^\s<>"'`]*[^\s<>"'`.,;:!?)\]}]'''
+regex = '''\b(?!(?i:javascript|vbscript|data)://)[A-Za-z][A-Za-z0-9+.-]*://[^\s<>"'`]*[^\s<>"'`.,;:!?)\]}]'''
 template = '<a href="{0!url}">{0}</a>'
 
 # [[Note|shown text]] and [[Note]] -> Obsidian internal links (in Reading view)

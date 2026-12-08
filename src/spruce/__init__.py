@@ -11,7 +11,7 @@ Python API:
 from .core import Doc, RuleError, RULE_TYPES, apply_rule
 from . import registry
 
-__version__ = "0.1.0.dev1"
+__version__ = "0.1.0"
 __all__ = ["format_text", "check_examples", "Doc", "RuleError", "RULE_TYPES", "__version__"]
 
 BOM = chr(0xFEFF)
@@ -42,6 +42,9 @@ def check_examples(rule_name, allow_scripts=False):
 	_key, rule = registry.resolve(rule_name)
 	results = []
 	for i, ex in enumerate(rule.get("examples", []), 1):
+		if not isinstance(ex, dict) or "input" not in ex or "output" not in ex:
+			results.append((i, False, "<an example with input and output>", "<example is missing input or output>"))
+			continue
 		try:
 			actual = format_text(ex["input"], [rule_name], ex.get("vars"), allow_scripts)
 		except RuleError as e:

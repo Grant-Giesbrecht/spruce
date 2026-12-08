@@ -18,7 +18,7 @@ from importlib import resources
 from importlib.metadata import entry_points
 from pathlib import Path
 
-from .core import RuleError, validate_rule
+from .core import RuleError, decode_text, validate_rule
 
 ENTRY_POINT_GROUP = "spruce.rules"
 
@@ -86,7 +86,7 @@ def rule_sources():
 def load_rule_file(path, name=None):
 	path = Path(path) if not hasattr(path, "read_bytes") else path
 	try:
-		rule = tomllib.loads(path.read_bytes().decode("utf-8"))
+		rule = tomllib.loads(decode_text(path.read_bytes()))
 	except tomllib.TOMLDecodeError as e:
 		raise RuleError(f"invalid TOML in {path}: {e}")
 	validate_rule(rule, str(path))

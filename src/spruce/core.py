@@ -5,11 +5,23 @@ To add a new rule type, write a function `(doc, rule, ctx) -> None` that modifie
 register it in RULE_TYPES.
 """
 
+import bisect
 import html
 import re
 
 
 NBSP = chr(0xA0)
+
+
+def decode_text(data):
+	"""Decode bytes from a file or pipe: UTF-8 (with or without a BOM), or UTF-16 with a BOM.
+
+	UTF-16 matters on Windows: PowerShell 5.1's `>` and Out-File write UTF-16 by default.
+	Bytes that aren't valid UTF-8 are replaced rather than failing.
+	"""
+	if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+		return data.decode("utf-16")
+	return data.decode("utf-8-sig", errors="replace")
 
 
 def markup_keeping_whitespace(markup):
@@ -70,6 +82,7 @@ class Doc:
 			inserts.setdefault(start, []).append(((1, -end), open_m, True))
 			inserts.setdefault(end, []).append(((0, -start), close_m, False))
 
+		positions = sorted(inserts)
 		out = []
 		pos = 0
 		for is_markup, s in self.segs:
@@ -78,7 +91,8 @@ class Doc:
 				continue
 			a, b = pos, pos + len(s)
 			cut = a
-			for p in sorted(k for k in inserts if a <= k <= b):
+			# Only the positions inside this segment (bisect keeps this fast for big documents)
+			for p in positions[bisect.bisect_left(positions, a):bisect.bisect_right(positions, b)]:
 				items = sorted(inserts[p], key=lambda x: x[0])
 				# Closing tags belong to the segment holding char p-1, opening to the one holding char p
 				closes = [m for k, m, is_open in items if not is_open and p > a]
@@ -136,6 +150,7 @@ class Doc:
 					buf.append(seg[1])
 
 		i = 0
+		n_edits = len(clean)
 		k = 0  # plain-text index of the next character
 		last_text = max((n for n, (m, _s) in enumerate(self.segs) if not m), default=-1)
 		for n, (m, s) in enumerate(self.segs):
@@ -144,20 +159,20 @@ class Doc:
 				out.append((m, s))
 				continue
 			for ch in s:
-				while i < len(clean) and clean[i][0] == k:
+				while i < n_edits and clean[i][0] == k:
 					emit(clean[i][2])
 					if clean[i][1] > k:
 						break
 					i += 1
-				if i < len(clean) and clean[i][0] <= k < clean[i][1]:
+				if i < n_edits and clean[i][0] <= k < clean[i][1]:
 					pass  # removed
 				else:
 					buf.append(ch)
 				k += 1
-				if i < len(clean) and k >= clean[i][1] and clean[i][0] < k:
+				if i < n_edits and k >= clean[i][1] and clean[i][0] < k:
 					i += 1
 			if n == last_text:
-				while i < len(clean) and clean[i][0] >= total:
+				while i < n_edits and clean[i][0] >= total:
 					emit(clean[i][2])
 					i += 1
 		flush()
@@ -322,7 +337,7 @@ def rule_wrap(doc, rule, ctx):
 	vars_ = dict(rule.get("vars", {}))
 	vars_.update(ctx.get("vars", {}))
 	if is_html:
-		vars_ = {k: html.escape(str(v), quote=False) for k, v in vars_.items()}
+		vars_ = {k: html.escape(str(v), quote=True) for k, v in vars_.items()}  # safe in attributes too
 
 	if rule.get("strip", True):
 		# Trim leading blank lines and trailing whitespace, keeping indentation of the first line
@@ -439,7 +454,8 @@ def apply_rule(doc, rule, ctx):
 		RULE_TYPES[rule["type"]](doc, rule, ctx)
 	except re.error as e:
 		raise RuleError(f"{label}: bad regex: {e}")
-	except (KeyError, TypeError) as e:
+	except (KeyError, TypeError, IndexError, ValueError) as e:
+		# eg. a missing setting, a capture group that doesn't exist, or "x" where a number belongs
 		raise RuleError(f"{label}: malformed rule ({type(e).__name__}: {e})")
 	except RuleError as e:
 		raise type(e)(f"{label}: {e}") from None  # keep the error's type

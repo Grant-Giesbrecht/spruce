@@ -259,7 +259,7 @@ as *(shadowed)*, so you can override a built-in rule by creating one with the sa
   [project.entry-points."spruce.rules"]
   lab_rules = "spruce_lab_rules"     # a package whose folder contains the .toml files
   ```
-- **Into spruce itself**: see [CONTRIBUTING.md](CONTRIBUTING.md). Generally useful rules are welcome.
+- **Into spruce itself**: see [CONTRIBUTING.md](https://github.com/Grant-Giesbrecht/spruce/blob/main/CONTRIBUTING.md). Generally useful rules are welcome.
 
 ## Python API
 
@@ -281,4 +281,4 @@ spruce.format_text("x ERROR", [{"type": "keywords", "keywords": {"ERROR": "red"}
 
 ## License
 
-BSD 2-Clause. See [LICENSE](LICENSE).
+BSD 2-Clause. See [LICENSE](https://github.com/Grant-Giesbrecht/spruce/blob/main/LICENSE).

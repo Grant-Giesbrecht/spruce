@@ -1,12 +1,13 @@
 """Command-line interface for spruce."""
 
 import argparse
+import re
 import shutil
 import sys
 from pathlib import Path
 
 from . import __version__, check_examples, clipboard, format_text, registry
-from .core import RULE_TYPES, RuleError
+from .core import RULE_TYPES, RuleError, decode_text
 from importlib import resources
 
 EPILOG = """\
@@ -94,6 +95,9 @@ def target_dir(project):
 
 
 def cmd_new(name, rtype, project, force):
+	if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", name):
+		print(f"spruce: rule names may only use letters, digits, _ . and - (got '{name}')", file=sys.stderr)
+		return 1
 	dest = target_dir(project) / f"{name}.toml"
 	if dest.exists() and not force:
 		print(f"spruce: {dest} already exists (use --force to overwrite)", file=sys.stderr)
@@ -161,11 +165,10 @@ def cmd_test(names, allow_scripts=False):
 
 def read_input(args):
 	if args.input and args.input != "-":
-		with open(args.input, encoding="utf-8", errors="replace") as fh:
-			return fh.read()
-	if args.input == "-" or (not args.paste and not sys.stdin.isatty()):
-		sys.stdin.reconfigure(encoding="utf-8", errors="replace")
-		return sys.stdin.read()
+		with open(args.input, "rb") as fh:
+			return decode_text(fh.read())
+	if args.input == "-" or (not args.paste and sys.stdin is not None and not sys.stdin.isatty()):
+		return decode_text(sys.stdin.buffer.read())
 	text = clipboard.read()
 	if not text.strip():
 		raise RuntimeError("clipboard is empty")
@@ -180,9 +183,9 @@ def run(args, parser):
 	if args.show:
 		path = registry.find_rule(args.show)
 		print(f"# {path}")
-		print(Path(str(path)).read_text(encoding="utf-8"))
+		print(decode_text(Path(str(path)).read_bytes()))
 		return 0
-	if args.new:
+	if args.new is not None:
 		return cmd_new(args.new, args.type, args.project, args.force)
 	if args.add:
 		return cmd_add(args.add, args.project, args.force)
