@@ -11,7 +11,7 @@ Python API:
 from .core import Doc, RuleError, RULE_TYPES, apply_rule
 from . import registry
 
-__version__ = "0.1.0"
+__version__ = "0.1.0.dev1"
 __all__ = ["format_text", "check_examples", "Doc", "RuleError", "RULE_TYPES", "__version__"]
 
 
