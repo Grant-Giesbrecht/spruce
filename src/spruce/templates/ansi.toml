@@ -1,0 +1,18 @@
+# {{name}}: an "ansi" rule turns terminal color codes (ANSI escape sequences) into styled HTML.
+# Capture colored output to a file (eg. `mytool > log.txt`; some tools need --color=always), then:
+#   spruce {{name}} console_html -i log.txt -c
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "ansi"
+strip_only = false      # true: just remove the codes, no colors
+text_escapes = false    # true: also understand codes written out as text, eg. \x1b[31m or ^[[31m
+
+# Override any of the 16 basic colors: black red green yellow blue magenta cyan white,
+# bright_black ... bright_white, or by number "0".."15"
+[palette]
+green = "#4caf50"
+cyan = "#00bcd4"
+
+# Examples double as tests: run `spruce --test {{name}}`
+[[examples]]
+input = "\u001b[32msaved\u001b[0m \u001b[1;36mrun.png\u001b[0m"
+output = '<span style="color: #4caf50;">saved</span> <span style="color: #00bcd4; font-weight: bold;">run.png</span>'

@@ -1,0 +1,7 @@
+description = "Remove terminal color codes and other escape sequences"
+type = "ansi"
+strip_only = true
+
+[[examples]]
+input = "\u001b[1;31mFAILED\u001b[0m\u001b[K"
+output = "FAILED"

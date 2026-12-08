@@ -8,7 +8,7 @@ The motivating use case: turning console output into colored, collapsible HTML t
 
 ```
 saved run3.png                                  <details>
-  path:  \\server\data\run3.png        ──►      <summary>Console Log Output (Click to expand)</summary>
+  path:  \\server\data\run3.png        ──►      <summary style="color: #9e9e9e;">Console Log Output (Click to expand)</summary>
   tags:  TDR, TWPA                              <pre style="white-space: pre-wrap;">
                                                 <span style="color: #4caf50;">saved</span> <span style="color: #00bcd4;">run3.png</span>
                                                   path:  \\server\data\run3.png
@@ -19,13 +19,16 @@ saved run3.png                                  <details>
 ## Install
 
 ```
-pip install spruce             # from PyPI
+pip install spruce-text        # from PyPI (installs the `spruce` command)
 pip install -e ".[dev]"        # from a clone, for development
 ```
 
-Requires Python 3.11+. No required dependencies. Clipboard support is built in for Windows, macOS
-(`pbcopy`) and Linux (`wl-clipboard`, `xclip` or `xsel`); `pip install "spruce[clipboard]"` adds
-`pyperclip` as a fallback.
+Requires Python 3.11+. No required dependencies. Optional extras:
+
+- `pip install "spruce-text[highlight]"`: Pygments, for the syntax-highlighting rules
+- `pip install "spruce-text[clipboard]"`: pyperclip, a fallback if the built-in clipboard support
+  (Windows, macOS `pbcopy`, Linux `wl-clipboard`/`xclip`/`xsel`) doesn't work on your system
+- `pip install "spruce-text[all]"`: both
 
 ## Quick start
 
@@ -47,7 +50,7 @@ spruce --list                               # see every available rule
 | *(neither)* | Read piped stdin if there is any, otherwise the clipboard |
 | `-o FILE` | Write the result to a file |
 | `-c` | Copy the result to the clipboard instead of printing it |
-| `-s KEY=VALUE` | Set a template variable (repeatable), eg. the `{title}` in `console_html` |
+| `-s KEY=VALUE` | Set a rule variable (repeatable), eg. the `{title}` in `console_html`. Overrides every default |
 | `--preview` | Open the result in a web browser |
 | `-l`, `--list` | List available rules, grouped by where they come from |
 | `--show RULE` | Print a rule's file |
@@ -56,17 +59,48 @@ spruce --list                               # see every available rule
 | `--add FILE ...` | Copy rule files into your personal rules folder |
 | `--project` | With `--new`/`--add`: use `./.spruce/rules` instead of your personal folder |
 | `--test [RULE ...]` | Check rules against their built-in examples |
+| `--allow-scripts` | Let `script` rules run their Python code |
 
 ## Built-in rules
 
 | Rule | What it does |
 |---|---|
+| **Console output** | |
 | `console_html` | Wrap text in `<details><pre>`: collapsible, line-wrapping, indentation-preserving |
+| `console_ansi_html` | `ansi_html` + `console_html`: colored terminal output, keeping its original colors |
+| `ansi_html` | Turn terminal color codes (ANSI escapes) into colored HTML |
+| `strip_ansi` | Remove terminal color codes and other escape sequences |
 | `log_levels` | Color `ERROR`, `WARN`, `SUCCESS`, `INFO`, `DEBUG`, ... |
-| `code_fence` | Wrap text in a Markdown code block (`-s lang=python`) |
+| **Lines** | |
+| `dedent` | Remove indentation shared by every line |
+| `number_lines` | Number every line |
+| `collapse_blank_lines` | Squash runs of blank lines into one |
 | `strip_trailing_space` | Remove trailing whitespace from every line |
+| **Tables and Markdown** | |
+| `md_table` | CSV, TSV or column-aligned text (eg. command output) -> Markdown table |
+| `html_table` | The same -> HTML table |
+| `kv_bullets` | `key: value` lines -> Markdown bullets with bold keys |
+| `code_fence` | Wrap text in a Markdown code block (`-s lang=python`) |
+| **Code** (needs `pip install "spruce-text[highlight]"`) | |
+| `code_html` | Syntax-highlighted code in a dark `<pre>` block (`-s language=rust`; default python) |
+| `highlight_code` | Just the syntax highlighting (monokai colors), no block |
+| `code_pre` | Just the dark `<pre>` block |
+| **Case** | |
 | `upper`, `lower`, `title_case` | Change case |
 | `camel_case`, `pascal_case`, `snake_case` | `helloBigWorld`, `HelloBigWorld`, `hello_big_world` (per line) |
+
+### Colored console output
+
+Many tools only print colors to a terminal. Capture them to a file (some tools need a flag such as
+`--color=always`), then convert:
+
+```
+mytool --color=always > run.log
+spruce console_ansi_html -i run.log -s title="Run 4" -c
+```
+
+Copying text out of a terminal window usually drops the colors, so this works from files and pipes
+rather than the clipboard.
 
 ## Writing rules
 
@@ -102,12 +136,67 @@ output = '<span style="color: #4caf50;">saved</span> <span style="color: #00bcd4
 | `keywords` | Wrap words in styled tags | `[keywords]` table: `WORD = style`; `whole_word`, `case_sensitive` |
 | `regex` | Wrap matches or capture groups in styled tags | `[[patterns]]` with `regex`, `style` (whole match) and/or `styles` (per group) |
 | `wrap` | Add a prefix/suffix around everything | `prefix`, `suffix`, `[vars]` for `{placeholders}`, `html`, `strip`, `protect_blank_lines` |
-| `chain` | Run other rules in order | `rules = ["a", "b"]` |
+| `chain` | Run other rules in order | `rules = ["a", { rule = "b", vars = {...} }]`, `[vars]` |
+| `template` | Rewrite each regex match with a template | `[[patterns]]` with `regex`, `template` (`{1}`, `{name}`, `{var}`, `{1:>8}`); `html` |
+| `lines` | Filter and reshape lines | `keep`, `drop`, `blank_lines`, `head`, `tail`, `dedent`, `max_length`, `number`, `[[styles]]` |
+| `table` | CSV / TSV / aligned columns / Markdown -> table | `format`, `output` (`markdown`/`html`), `header`, `columns`, `align`, `pretty` |
+| `ansi` | Terminal color codes -> HTML | `strip_only`, `text_escapes`, `[palette]` |
+| `highlight` | Syntax-highlight code (Pygments) | `language` (or `-s language=...`), `style`, `background` |
+| `script` | Run your own Python function | `file` or `module`, `function`, `api` (`text`/`doc`), `returns`. Opt-in: see below |
 
 A **style** can be a color (`"#4caf50"`, `"teal"`), raw CSS (`"font-weight: bold;"`), or a table:
 `{ color, background, bold, italic, underline, style, class, tag }`.
 
 Every rule may have a `description` (shown in `--list`) and `[[examples]]` (checked by `--test`).
+`spruce --new NAME --type TYPE` creates a commented template for any type, with a working example.
+
+### Script rules
+
+When the declarative types can't express something, a `script` rule calls a Python function:
+
+```toml
+type = "script"
+file = "sizes.py"        # next to the rule file
+function = "transform"   # transform(text, vars) -> str
+```
+
+`spruce --new sizes --type script` creates both files, with a working example. Because scripts run
+code, **they are disabled unless you opt in**: pass `--allow-scripts`, set `SPRUCE_ALLOW_SCRIPTS=1`,
+or call `spruce.format_text(..., allow_scripts=True)`. Only enable them for rules you trust, and
+especially be careful with rules that come with a project's `.spruce/rules` folder.
+
+### Variables
+
+Rules can take variables: `{name}` placeholders with defaults in the rule's `[vars]` table. Today
+`wrap` rules use them in their `prefix` and `suffix`. `console_html` has two: `title` (the summary
+line's text) and `summary_color` (light grey, `#9e9e9e`, by default).
+
+```
+spruce console_html -s title="Sweep 4" -s summary_color=teal -c
+```
+
+A `chain` can pass variables to the rules it runs, either to one step or to all of them:
+
+```toml
+type = "chain"
+rules = [
+	{ rule = "console_html", vars = { title = "Nebula saves" } },   # just this step
+	"nebula_saved",
+]
+
+[vars]              # every step in this chain
+title = "Nebula saves"
+```
+
+The caller always wins. From highest to lowest priority:
+
+1. `-s` on the command line (or `vars=` in the Python API)
+2. an outer chain that calls this chain
+3. the step's `vars`
+4. the chain's `[vars]`
+5. the rule's own `[vars]` defaults
+
+So a chain can set a sensible default title, and you can still override it for a single run.
 
 ### How rules combine
 
@@ -115,8 +204,12 @@ Every rule may have a `description` (shown in `--list`) and `[[examples]]` (chec
 - Tags and wrappers added by a rule are **invisible to later rules**: a keyword rule never matches
   inside a `<summary>` added earlier, and `^`/`$` in a regex always refer to the original lines.
   New tags nest inside existing ones.
+- Whitespace generated by `table` and `template` rules counts as text, so later rules still see
+  separate words and lines.
 - If any rule produces HTML, the original text is HTML-escaped on output (`<` becomes `&lt;`, etc).
   Rules that only change text (`case`, `replace`) and wrappers with `html = false` leave it alone.
+- Order matters: `table` must come before rules that add markup, and `ansi`, `lines` and `template`
+  work best early in a chain.
 
 ## Where rules live
 

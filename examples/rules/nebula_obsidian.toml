@@ -1,12 +1,31 @@
 description = "Nebula save log -> colored, collapsible HTML for Obsidian"
 type = "chain"
-rules = ["console_html", "nebula_saved"]
+
+# A step can be a rule name, or a table that also passes variables to that rule.
+# Command-line values still win: spruce nebula_obsidian -s title="Port 3 saves" -c
+rules = [
+	{ rule = "console_html", vars = { title = "Nebula saves (click to expand)" } },
+	"nebula_saved",
+]
+
+# Alternatively, [vars] sets defaults for every rule in the chain:
+# [vars]
+# title = "Nebula saves (click to expand)"
 
 [[examples]]
 input = "saved a.png\n  size:  1 KB\n"
 output = """<details>
-<summary>Console Log Output (Click to expand)</summary>
+<summary style="color: #9e9e9e;">Nebula saves (click to expand)</summary>
 <pre style="white-space: pre-wrap;">
 <span style="color: #4caf50;">saved</span> <span style="color: #00bcd4;">a.png</span>
   size:  1 KB</pre>
+</details>"""
+
+[[examples]]
+input = "saved a.png"
+vars = { title = "Port 3" }   # same as: spruce nebula_obsidian -s title="Port 3"
+output = """<details>
+<summary style="color: #9e9e9e;">Port 3</summary>
+<pre style="white-space: pre-wrap;">
+<span style="color: #4caf50;">saved</span> <span style="color: #00bcd4;">a.png</span></pre>
 </details>"""

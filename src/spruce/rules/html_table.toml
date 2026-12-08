@@ -1,0 +1,20 @@
+description = "CSV, TSV or column-aligned text -> HTML table"
+type = "table"
+output = "html"
+
+[[examples]]
+input = "name\tcount\nalpha\t3\n"
+output = """<table>
+<thead>
+<tr>
+  <th>name</th>
+  <th style="text-align: right;">count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>alpha</td>
+  <td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>"""

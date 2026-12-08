@@ -91,6 +91,7 @@ def load_rule_file(path, name=None):
 		raise RuleError(f"invalid TOML in {path}: {e}")
 	validate_rule(rule, str(path))
 	rule["_name"] = name or Path(str(path)).stem
+	rule["_path"] = str(path)
 	return rule
 
 

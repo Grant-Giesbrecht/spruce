@@ -6,17 +6,18 @@ protect_blank_lines = true   # blank lines would end a Markdown HTML block; fill
 
 # pre-wrap: wrap long lines but keep indentation and spacing intact.
 prefix = """<details>
-<summary>{title}</summary>
+<summary style="color: {summary_color};">{title}</summary>
 <pre style="white-space: pre-wrap;">
 """
 suffix = """</pre>
 </details>"""
 
-# Defaults for {variables}; override with: spruce console_html -s title="My run"
+# Defaults for {variables}; override with: spruce console_html -s title="My run" -s summary_color=teal
 [vars]
 title = "Console Log Output (Click to expand)"
+summary_color = "#9e9e9e"   # light grey; any CSS color
 
 [[examples]]
 input = "  a < b\n\nend\n"
 # blank lines become a non-breaking space (\u00a0)
-output = "<details>\n<summary>Console Log Output (Click to expand)</summary>\n<pre style=\"white-space: pre-wrap;\">\n  a &lt; b\n\u00a0\nend</pre>\n</details>"
+output = "<details>\n<summary style=\"color: #9e9e9e;\">Console Log Output (Click to expand)</summary>\n<pre style=\"white-space: pre-wrap;\">\n  a &lt; b\n\u00a0\nend</pre>\n</details>"

@@ -1,0 +1,9 @@
+description = "Syntax-highlight code with Pygments (needs: pip install \"spruce-text[highlight]\"; -s language=...)"
+type = "highlight"
+language = "auto"
+style = "monokai"
+
+[[examples]]
+input = "return 1"
+vars = { language = "python" }
+output = '<span style="color: #66d9ef;">return</span> <span style="color: #ae81ff;">1</span>'

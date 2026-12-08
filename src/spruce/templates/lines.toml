@@ -1,0 +1,35 @@
+# {{name}}: a "lines" rule filters and reshapes text line by line.
+# Steps run in this order; leave out any you don't need.
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "lines"
+
+drop = ['DEBUG', '^\s*$']        # 1. remove lines matching any of these regexes
+# keep = ['ERROR', 'WARN']       #    or keep ONLY lines matching any of these
+# case_sensitive = true
+blank_lines = "collapse"         # 2. keep | collapse (runs of blank lines -> one) | remove
+# head = 50                      # 3. keep only the first N lines...
+# tail = 50                      #    ...and/or the last N
+dedent = true                    # 4. remove indentation shared by all lines
+max_length = 40                  # 5. truncate long lines...
+ellipsis = "..."                 #    ...ending them with this
+number = true                    # 6. number the lines
+number_format = "{n:>2}: "       #    Python format; n is the line number
+# number_start = 1
+# number_style = "#9e9e9e"       #    color the numbers (makes the output HTML)
+
+# 7. style whole lines: first matching entry wins (makes the output HTML)
+# [[styles]]
+# match = 'ERROR'
+# style = { color = "#f44336", bold = true }
+
+# Examples double as tests: run `spruce --test {{name}}`
+[[examples]]
+input = """    start
+    DEBUG noisy
+      indented detail that is far too long to keep
+    end
+"""
+output = """ 1: start
+ 2:   indented detail that is far too long t...
+ 3: end
+"""

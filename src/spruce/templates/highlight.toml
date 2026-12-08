@@ -1,0 +1,12 @@
+# {{name}}: a "highlight" rule syntax-highlights code with Pygments.
+# Needs: pip install "spruce-text[highlight]"
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "highlight"
+language = "python"     # a Pygments language name, or "auto" to guess. -s language=rust overrides it
+style = "monokai"       # any Pygments style: monokai, github-dark, one-dark, default, friendly, ...
+background = false      # true: also use the style's token background colors
+
+# Examples double as tests: run `spruce --test {{name}}`
+[[examples]]
+input = "return 1"
+output = '<span style="color: #66d9ef;">return</span> <span style="color: #ae81ff;">1</span>'

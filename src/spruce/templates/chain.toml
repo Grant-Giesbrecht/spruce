@@ -1,9 +1,24 @@
 # {{name}}: a "chain" rule runs other rules in order, so a common recipe gets one name.
 description = "Describe what {{name}} does (shown in spruce --list)"
 type = "chain"
-rules = ["strip_trailing_space", "console_html", "log_levels"]
+
+# Each step is a rule name, or a table that also passes variables to that one rule.
+rules = [
+	"strip_trailing_space",
+	{ rule = "console_html", vars = { title = "Build log" } },
+	"log_levels",
+]
+
+# Defaults for every rule in the chain (a step's own vars take priority).
+# Values given on the command line win over both: spruce {{name}} -s title="Nightly build"
+# [vars]
+# title = "Build log"
 
 # Examples double as tests: run `spruce --test {{name}}`
-# [[examples]]
-# input = "..."
-# output = "..."
+[[examples]]
+input = "[ERROR] boom  \n"
+output = """<details>
+<summary style="color: #9e9e9e;">Build log</summary>
+<pre style="white-space: pre-wrap;">
+[<span style="color: #f44336; font-weight: bold;">ERROR</span>] boom</pre>
+</details>"""

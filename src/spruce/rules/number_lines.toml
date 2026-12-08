@@ -1,0 +1,8 @@
+description = "Number every line"
+type = "lines"
+number = true
+number_format = "{n:>3}  "   # Python format; copy this rule into your rules folder to change it
+
+[[examples]]
+input = "a\nb\n"
+output = "  1  a\n  2  b\n"

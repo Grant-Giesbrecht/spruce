@@ -1,0 +1,11 @@
+description = "Colored terminal output -> collapsible HTML block with its original colors (Obsidian)"
+type = "chain"
+rules = ["ansi_html", "console_html"]   # -s title="..." sets the summary line
+
+[[examples]]
+input = "\u001b[33mwarn\u001b[0m x"
+output = """<details>
+<summary style="color: #9e9e9e;">Console Log Output (Click to expand)</summary>
+<pre style="white-space: pre-wrap;">
+<span style="color: #e5e510;">warn</span> x</pre>
+</details>"""

@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "spruce"
+name = "spruce-text"   # PyPI name; the import name and command are still `spruce`
 dynamic = ["version"]
 description = "Spruce up plain text: apply sequential, shareable formatting rules (eg. console logs -> colored HTML)"
 readme = "README.md"
@@ -12,7 +12,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Grant Giesbrecht" }]
 requires-python = ">=3.11"
 dependencies = []
-keywords = ["formatting", "text", "html", "obsidian", "console", "syntax highlighting", "cli"]
+keywords = ["formatting", "text", "html", "obsidian", "console", "ansi", "syntax highlighting", "markdown", "table", "cli"]
 classifiers = [
 	"Environment :: Console",
 	"Programming Language :: Python :: 3",
@@ -21,8 +21,10 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+highlight = ["pygments"]    # for the `highlight` rule type (syntax highlighting)
 clipboard = ["pyperclip"]   # only needed if the built-in clipboard support doesn't work on your system
-dev = ["pytest"]
+all = ["pygments", "pyperclip"]
+dev = ["pytest", "pygments"]
 
 [project.scripts]
 spruce = "spruce.cli:main"

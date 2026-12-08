@@ -1,0 +1,12 @@
+description = "Syntax-highlighted code block in HTML (needs: pip install \"spruce-text[highlight]\")"
+type = "chain"
+# Set the language with -s language=rust (default python; "auto" guesses).
+rules = ["highlight_code", "code_pre"]
+
+[vars]
+language = "python"
+
+[[examples]]
+input = "return 1\n"
+output = """<pre style="background-color: #272822; color: #f8f8f2; padding: 0.8em; border-radius: 4px; white-space: pre-wrap;">
+<span style="color: #66d9ef;">return</span> <span style="color: #ae81ff;">1</span></pre>"""

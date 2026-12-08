@@ -1,0 +1,15 @@
+description = "Wrap text in a dark <pre> block (pairs with highlight_code's monokai colors)"
+type = "wrap"
+html = true
+prefix = """<pre style="background-color: {background}; color: {foreground}; padding: 0.8em; border-radius: 4px; white-space: pre-wrap;">
+"""
+suffix = "</pre>"
+
+[vars]
+background = "#272822"
+foreground = "#f8f8f2"
+
+[[examples]]
+input = "a < b\n"
+output = """<pre style="background-color: #272822; color: #f8f8f2; padding: 0.8em; border-radius: 4px; white-space: pre-wrap;">
+a &lt; b</pre>"""

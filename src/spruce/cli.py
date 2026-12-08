@@ -37,6 +37,7 @@ def build_parser():
 	io.add_argument("-c", "--copy", action="store_true", help="Copy the result to the clipboard (instead of printing it).")
 	io.add_argument("-s", "--set", action="append", default=[], metavar="KEY=VALUE", help="Set a template variable used by rules. Repeatable.")
 	io.add_argument("--preview", action="store_true", help="Open the result in a web browser.")
+	io.add_argument("--allow-scripts", action="store_true", help="Let `script` rules run their Python code (or set SPRUCE_ALLOW_SCRIPTS=1).")
 
 	mg = p.add_argument_group("managing rules")
 	mg.add_argument("-l", "--list", action="store_true", help="List available rules.")
@@ -97,9 +98,19 @@ def cmd_new(name, rtype, project, force):
 	if dest.exists() and not force:
 		print(f"spruce: {dest} already exists (use --force to overwrite)", file=sys.stderr)
 		return 1
-	template = (resources.files("spruce") / "templates" / f"{rtype}.toml").read_text(encoding="utf-8")
+	templates = resources.files("spruce") / "templates"
+	template = (templates / f"{rtype}.toml").read_text(encoding="utf-8")
 	dest.write_text(template.replace("{{name}}", name), encoding="utf-8")
-	print(f"Created {dest}\nEdit it, then try: spruce {name} -i some_file.txt   (or spruce --test {name})")
+	print(f"Created {dest}")
+	if rtype == "script":
+		py_dest = dest.with_suffix(".py")
+		if py_dest.exists() and not force:
+			print(f"Kept existing {py_dest}")
+		else:
+			py_dest.write_text((templates / "script.py").read_text(encoding="utf-8"), encoding="utf-8")
+			print(f"Created {py_dest}")
+	extra = " --allow-scripts" if rtype == "script" else ""
+	print(f"Edit it, then try: spruce {name} -i some_file.txt{extra}   (or spruce --test {name}{extra})")
 	return 0
 
 
@@ -124,23 +135,28 @@ def cmd_add(files, project, force):
 	return rc
 
 
-def cmd_test(names):
+def cmd_test(names, allow_scripts=False):
 	if not names:
 		names = [r["name"] for r in registry.all_rules() if not r["shadowed"] and "rule" in r and r["rule"].get("examples")]
-	failed = total = 0
+	failed = total = skipped = 0
 	for name in names:
-		results = check_examples(name)
+		results = check_examples(name, allow_scripts)
 		if not results:
 			print(f"  -    {name}: no [[examples]]")
 			continue
 		for i, ok, expected, actual in results:
+			if ok is None:
+				skipped += 1
+				print(f"  skip {name} #{i}: {actual}")
+				continue
 			total += 1
 			if ok:
 				print(f"  ok   {name} #{i}")
 			else:
 				failed += 1
 				print(f"  FAIL {name} #{i}\n    expected: {expected!r}\n    actual:   {actual!r}")
-	print(f"\n{total - failed}/{total} examples passed")
+	skip_note = f" ({skipped} skipped: missing optional dependencies)" if skipped else ""
+	print(f"\n{total - failed}/{total} examples passed{skip_note}")
 	return 1 if failed else 0
 
 
@@ -176,7 +192,7 @@ def run(args, parser):
 	if args.add:
 		return cmd_add(args.add, args.project, args.force)
 	if args.test is not None:
-		return cmd_test(args.test)
+		return cmd_test(args.test, args.allow_scripts)
 	if not args.rules:
 		parser.error("give at least one rule (see spruce --list)")
 
@@ -187,7 +203,7 @@ def run(args, parser):
 		k, v = kv.split("=", 1)
 		vars_[k.strip()] = v
 
-	result = format_text(read_input(args), args.rules, vars_)
+	result = format_text(read_input(args), args.rules, vars_, args.allow_scripts)
 
 	if args.output:
 		with open(args.output, "w", encoding="utf-8", newline="\n") as fh:

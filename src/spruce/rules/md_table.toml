@@ -1,0 +1,19 @@
+description = "CSV, TSV or column-aligned text -> Markdown table (numbers right-aligned)"
+type = "table"
+output = "markdown"
+
+[[examples]]
+input = """NAME      SIZE     STATUS
+a.png     91 KB    saved
+b.tome    162 KB   saved
+"""
+output = """| NAME   | SIZE   | STATUS |
+| ------ | ------ | ------ |
+| a.png  | 91 KB  | saved  |
+| b.tome | 162 KB | saved  |"""
+
+[[examples]]
+input = "x,y\n1,2.5\n"
+output = """|   x |   y |
+| --: | --: |
+|   1 | 2.5 |"""

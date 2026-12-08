@@ -1,0 +1,8 @@
+description = "Convert terminal color codes (ANSI escapes) into colored HTML"
+type = "ansi"
+# Capture colored output to a file first (eg. `mytool > log.txt`; some tools need --color=always).
+# Copy this rule into your rules folder and add a [palette] table to match your terminal's colors.
+
+[[examples]]
+input = "\u001b[32mok\u001b[0m <done>"
+output = '<span style="color: #0dbc79;">ok</span> &lt;done&gt;'

@@ -1,0 +1,25 @@
+# {{name}}: a "table" rule turns CSV, TSV, aligned columns or a Markdown table into a table.
+# The whole text becomes the table, so put it first in a chain.
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "table"
+format = "auto"         # auto | csv | tsv | columns (aligned text) | whitespace | markdown
+# delimiter = ";"       # for csv
+# min_gap = 2           # for columns: blank gap that separates columns
+output = "markdown"     # markdown | html
+header = true           # first row is the header...
+# columns = ["Name", "Size"]   # ...or name the columns yourself (then every row is data)
+align = "auto"          # auto (numbers right-aligned) | left | right | center | ["left", "right", ...]
+pretty = true           # pad Markdown cells so columns line up
+# skip_lines = 1        # ignore lines at the top
+# comment = "#"         # ignore lines starting with this
+
+# Examples double as tests: run `spruce --test {{name}}`
+[[examples]]
+input = """file,size_kb
+a.png,91
+b.tome,162.3
+"""
+output = """| file   | size_kb |
+| ------ | ------: |
+| a.png  |      91 |
+| b.tome |   162.3 |"""

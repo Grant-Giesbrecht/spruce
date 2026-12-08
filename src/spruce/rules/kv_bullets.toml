@@ -1,0 +1,14 @@
+description = "Turn 'key: value' lines into Markdown bullets with bold keys"
+type = "template"
+
+[[patterns]]
+regex = '^[ \t]*(?P<key>[A-Za-z][\w .-]*?):[ \t]+(?P<value>\S.*?)[ \t]*$'
+template = "- **{key}**: {value}"
+
+[[examples]]
+input = """saved a.png
+  uri:        nebula://x/a.png
+  size:       91.0 KB"""
+output = """saved a.png
+- **uri**: nebula://x/a.png
+- **size**: 91.0 KB"""

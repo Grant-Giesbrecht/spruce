@@ -1,0 +1,16 @@
+# {{name}}: a "script" rule runs a Python function from {{name}}.py (next to this file).
+# Scripts run code, so they only run with --allow-scripts or SPRUCE_ALLOW_SCRIPTS=1.
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "script"
+file = "{{name}}.py"     # relative to this rule's folder (or: module = "some.importable.module")
+function = "transform"
+api = "text"             # text: transform(text, vars) -> str | doc: transform(doc, vars) edits a spruce.Doc
+returns = "text"         # with api = "text": text (escaped in HTML output) | html (inserted as-is)
+
+[vars]                   # values your function receives in `vars`; override with -s
+precision = 1
+
+# Examples double as tests: run `spruce --test {{name}} --allow-scripts`
+[[examples]]
+input = "size: 1536 bytes"
+output = "size: 1.5 KB"

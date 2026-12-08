@@ -1,0 +1,7 @@
+description = "Squash runs of blank lines into a single blank line"
+type = "lines"
+blank_lines = "collapse"
+
+[[examples]]
+input = "a\n\n\n\nb\n"
+output = "a\n\nb\n"

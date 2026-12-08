@@ -1,0 +1,7 @@
+description = "Remove indentation shared by every line"
+type = "lines"
+dedent = true
+
+[[examples]]
+input = "    def f():\n        return 1\n"
+output = "def f():\n    return 1\n"
