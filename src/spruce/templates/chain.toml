@@ -1,0 +1,9 @@
+# {{name}}: a "chain" rule runs other rules in order, so a common recipe gets one name.
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "chain"
+rules = ["strip_trailing_space", "console_html", "log_levels"]
+
+# Examples double as tests: run `spruce --test {{name}}`
+# [[examples]]
+# input = "..."
+# output = "..."

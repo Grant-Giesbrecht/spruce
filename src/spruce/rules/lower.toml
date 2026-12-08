@@ -1,0 +1,7 @@
+description = "Lowercase everything"
+type = "case"
+mode = "lower"   # upper | lower | title | camel | pascal | snake | kebab
+
+[[examples]]
+input = "Hello World"
+output = "hello world"

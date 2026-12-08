@@ -1,0 +1,12 @@
+description = "Nebula save log -> colored, collapsible HTML for Obsidian"
+type = "chain"
+rules = ["console_html", "nebula_saved"]
+
+[[examples]]
+input = "saved a.png\n  size:  1 KB\n"
+output = """<details>
+<summary>Console Log Output (Click to expand)</summary>
+<pre style="white-space: pre-wrap;">
+<span style="color: #4caf50;">saved</span> <span style="color: #00bcd4;">a.png</span>
+  size:  1 KB</pre>
+</details>"""

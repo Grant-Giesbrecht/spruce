@@ -1,0 +1,22 @@
+description = "Wrap console output in a collapsible, line-wrapping <pre> block (great for Obsidian)"
+type = "wrap"
+html = true                  # escape <, >, & in the original text
+strip = true                 # drop leading blank lines and trailing whitespace
+protect_blank_lines = true   # blank lines would end a Markdown HTML block; fill them with a non-breaking space
+
+# pre-wrap: wrap long lines but keep indentation and spacing intact.
+prefix = """<details>
+<summary>{title}</summary>
+<pre style="white-space: pre-wrap;">
+"""
+suffix = """</pre>
+</details>"""
+
+# Defaults for {variables}; override with: spruce console_html -s title="My run"
+[vars]
+title = "Console Log Output (Click to expand)"
+
+[[examples]]
+input = "  a < b\n\nend\n"
+# blank lines become a non-breaking space (\u00a0)
+output = "<details>\n<summary>Console Log Output (Click to expand)</summary>\n<pre style=\"white-space: pre-wrap;\">\n  a &lt; b\n\u00a0\nend</pre>\n</details>"

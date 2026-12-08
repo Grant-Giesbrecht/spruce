@@ -1,0 +1,17 @@
+# {{name}}: a "keywords" rule wraps words in styled HTML tags.
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "keywords"
+whole_word = true        # only match whole words
+case_sensitive = false
+
+# Each keyword maps to a color, a raw CSS string, or a table of options:
+#   { color = "#hex", background = "#hex", bold = true, italic = true, underline = true,
+#     style = "raw css", class = "x", tag = "b" }
+[keywords]
+DONE = "#4caf50"
+TODO = { color = "#ff9800", bold = true }
+
+# Examples double as tests: run `spruce --test {{name}}`
+[[examples]]
+input = "TODO: x"
+output = '<span style="color: #ff9800; font-weight: bold;">TODO</span>: x'

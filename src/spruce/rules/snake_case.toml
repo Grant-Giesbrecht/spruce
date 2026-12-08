@@ -1,0 +1,7 @@
+description = "Lowercase words joined with underscores, per line (hello_big_world)"
+type = "case"
+mode = "snake"   # upper | lower | title | camel | pascal | snake | kebab
+
+[[examples]]
+input = "Hello Big World"
+output = "hello_big_world"

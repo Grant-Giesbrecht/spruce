@@ -1,0 +1,44 @@
+"""spruce - spruce up plain text with sequential formatting rules.
+
+Python API:
+	>>> import spruce
+	>>> spruce.format_text("hello big world", ["pascal_case"])
+	'HelloBigWorld'
+	>>> spruce.format_text("x ERROR", [{"type": "keywords", "keywords": {"ERROR": "red"}}])
+	'x <span style="color: red;">ERROR</span>'
+"""
+
+from .core import Doc, RuleError, RULE_TYPES, apply_rule
+from . import registry
+
+__version__ = "0.1.0"
+__all__ = ["format_text", "check_examples", "Doc", "RuleError", "RULE_TYPES", "__version__"]
+
+
+def format_text(text, rules, vars=None):
+	"""Apply rules (names, paths to .toml files, or rule dicts) to text, in order."""
+	doc = Doc(text.lstrip("﻿").replace("\r\n", "\n"))
+	ctx = {"vars": dict(vars or {}), "resolve": registry.resolve, "stack": []}
+	for rule in rules:
+		apply_rule(doc, rule, ctx)
+	return doc.render()
+
+
+def check_examples(rule_name):
+	"""Run the [[examples]] embedded in a rule file.
+
+	Returns a list of (index, passed, expected, actual). An example looks like:
+		[[examples]]
+		input = "hello world"
+		output = "HELLO WORLD"
+		vars = { title = "x" }     # optional
+	"""
+	_key, rule = registry.resolve(rule_name)
+	results = []
+	for i, ex in enumerate(rule.get("examples", []), 1):
+		try:
+			actual = format_text(ex["input"], [rule_name], ex.get("vars"))
+		except RuleError as e:
+			actual = f"<error: {e}>"
+		results.append((i, actual == ex["output"], ex["output"], actual))
+	return results

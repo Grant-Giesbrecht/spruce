@@ -1,0 +1,9 @@
+# {{name}}: a "case" rule changes letter case.
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "case"
+mode = "upper"   # upper | lower | title | camel | pascal | snake | kebab
+
+# Examples double as tests: run `spruce --test {{name}}`
+[[examples]]
+input = "hello world"
+output = "HELLO WORLD"

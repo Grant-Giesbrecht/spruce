@@ -1,0 +1,24 @@
+description = "Color common log-level keywords (ERROR, WARN, SUCCESS, ...)"
+type = "keywords"
+whole_word = true       # only match whole words
+case_sensitive = false
+
+# Each keyword maps to a color, a raw CSS string, or a table of options:
+#   { color = "#hex", background = "#hex", bold = true, italic = true, underline = true,
+#     style = "raw css", class = "x", tag = "b" }
+[keywords]
+ERROR   = { color = "#f44336", bold = true }
+FATAL   = { color = "#f44336", bold = true }
+FAIL    = { color = "#f44336", bold = true }
+FAILED  = { color = "#f44336", bold = true }
+WARN    = "#ff9800"
+WARNING = "#ff9800"
+SUCCESS = "#4caf50"
+PASS    = "#4caf50"
+OK      = "#4caf50"
+INFO    = "#2196f3"
+DEBUG   = "#9e9e9e"
+
+[[examples]]
+input = "[WARN] disk low"
+output = '[<span style="color: #ff9800;">WARN</span>] disk low'

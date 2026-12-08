@@ -1,0 +1,14 @@
+# {{name}}: a "replace" rule runs regex substitutions, in order, on the text.
+# Tags added by earlier rules are never touched.
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "replace"
+
+[[subs]]
+pattern = 'colour'       # Python regex. Single quotes = literal string, no escaping needed
+replace = 'color'        # may use \1 or \g<name> backreferences
+ignore_case = true       # optional. Also: multiline (default true), dotall, count (0 = all)
+
+# Examples double as tests: run `spruce --test {{name}}`
+[[examples]]
+input = "Colour me"
+output = "color me"

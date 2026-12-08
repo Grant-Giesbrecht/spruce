@@ -1,0 +1,7 @@
+description = "Capitalize the first letter of every word"
+type = "case"
+mode = "title"   # upper | lower | title | camel | pascal | snake | kebab
+
+[[examples]]
+input = "the cat's hat"
+output = "The Cat's Hat"

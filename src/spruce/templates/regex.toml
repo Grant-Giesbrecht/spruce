@@ -1,0 +1,19 @@
+# {{name}}: a "regex" rule wraps regex matches, or individual capture groups, in styled HTML tags.
+# Patterns see only the original text (never tags added by other rules), and are multiline by
+# default, so ^ and $ match at the start and end of each line.
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "regex"
+
+[[patterns]]
+regex = '^(\w+):\s+(.*)$'           # single quotes = literal string, so \w needs no escaping
+styles = ["#9e9e9e", "#00bcd4"]     # one style per capture group; "" leaves a group alone
+# style = { background = "#333" }   # optional: style the whole match
+# ignore_case = false, multiline = true, dotall = false
+
+# Style values: a color, raw CSS ("font-weight: bold;"), or a table
+#   { color, background, bold, italic, underline, style, class, tag }
+
+# Examples double as tests: run `spruce --test {{name}}`
+[[examples]]
+input = "size: 3 KB"
+output = '<span style="color: #9e9e9e;">size</span>: <span style="color: #00bcd4;">3 KB</span>'

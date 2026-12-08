@@ -1,0 +1,23 @@
+description = "Wrap text in a Markdown code block (set the language with -s lang=python)"
+type = "wrap"
+html = false   # plain-text wrapper: the text is not HTML-escaped
+
+prefix = """```{lang}
+"""
+suffix = "\n```"   # TOML drops a newline right after """, so use a plain string here
+
+[vars]
+lang = "text"
+
+[[examples]]
+input = "x = 1\n"
+output = """```text
+x = 1
+```"""
+
+[[examples]]
+input = "x = 1"
+vars = { lang = "python" }
+output = """```python
+x = 1
+```"""

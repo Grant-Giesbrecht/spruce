@@ -1,0 +1,7 @@
+description = "Capitalize everything"
+type = "case"
+mode = "upper"   # upper | lower | title | camel | pascal | snake | kebab
+
+[[examples]]
+input = "hello World"
+output = "HELLO WORLD"

@@ -1,0 +1,21 @@
+# {{name}}: a "wrap" rule adds a prefix and suffix around the whole text.
+description = "Describe what {{name}} does (shown in spruce --list)"
+type = "wrap"
+html = true                   # escape <, >, & in the text (false for plain-text wrappers)
+strip = true                  # drop leading blank lines and trailing whitespace first
+protect_blank_lines = false   # true: fill blank lines so Markdown doesn't end an HTML block
+
+# {variables} are filled from [vars], or from the command line: spruce {{name}} -s title="..."
+prefix = """<blockquote><b>{title}</b><br>
+"""
+suffix = "\n</blockquote>"   # (TOML drops a newline right after """)
+
+[vars]
+title = "Note"
+
+# Examples double as tests: run `spruce --test {{name}}`
+[[examples]]
+input = "a & b"
+output = """<blockquote><b>Note</b><br>
+a &amp; b
+</blockquote>"""

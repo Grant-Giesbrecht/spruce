@@ -1,0 +1,7 @@
+description = "Capitalize each word and remove spaces, per line (helloBigWorld)"
+type = "case"
+mode = "camel"   # upper | lower | title | camel | pascal | snake | kebab
+
+[[examples]]
+input = "hello big world"
+output = "helloBigWorld"

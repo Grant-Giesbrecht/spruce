@@ -1,0 +1,11 @@
+description = "Remove trailing whitespace from every line"
+type = "replace"
+
+[[subs]]
+pattern = '[ \t]+$'
+replace = ''
+# ignore_case = false, multiline = true (default), dotall = false, count = 0 (= all)
+
+[[examples]]
+input = "a  \nb\t\n"
+output = "a\nb\n"

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spruce"
+dynamic = ["version"]
+description = "Spruce up plain text: apply sequential, shareable formatting rules (eg. console logs -> colored HTML)"
+readme = "README.md"
+license = "BSD-2-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Grant Giesbrecht" }]
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["formatting", "text", "html", "obsidian", "console", "syntax highlighting", "cli"]
+classifiers = [
+	"Environment :: Console",
+	"Programming Language :: Python :: 3",
+	"Topic :: Text Processing :: Markup :: HTML",
+	"Topic :: Utilities",
+]
+
+[project.optional-dependencies]
+clipboard = ["pyperclip"]   # only needed if the built-in clipboard support doesn't work on your system
+dev = ["pytest"]
+
+[project.scripts]
+spruce = "spruce.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Grant-Giesbrecht/spruce"
+
+[tool.hatch.version]
+path = "src/spruce/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spruce"]   # includes rules/*.toml and templates/*.toml as package data
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
