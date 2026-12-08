@@ -1,7 +1,6 @@
-"""Clipboard access without required dependencies.
+"""Clipboard access without extra dependencies.
 
-Uses pyperclip if installed, otherwise the Win32 API (Windows), pbcopy/pbpaste (macOS),
-or wl-clipboard / xclip / xsel (Linux).
+Uses the Win32 API (Windows), pbcopy/pbpaste (macOS), or wl-clipboard / xclip / xsel (Linux).
 """
 
 import subprocess
@@ -42,11 +41,6 @@ CF_UNICODETEXT = 13
 
 
 def read():
-	try:
-		import pyperclip
-		return pyperclip.paste()
-	except ImportError:
-		pass
 	if sys.platform == "win32":
 		ctypes, u32, k32 = _win_api()
 		_win_open(u32)
@@ -65,16 +59,10 @@ def read():
 			return subprocess.run(cmd, capture_output=True, check=True).stdout.decode("utf-8")
 		except (FileNotFoundError, subprocess.CalledProcessError):
 			continue
-	raise RuntimeError("no clipboard tool found (pip install pyperclip, or install wl-clipboard/xclip)")
+	raise RuntimeError("no clipboard tool found (install wl-clipboard, xclip or xsel)")
 
 
 def write(text):
-	try:
-		import pyperclip
-		pyperclip.copy(text)
-		return
-	except ImportError:
-		pass
 	if sys.platform == "win32":
 		ctypes, u32, k32 = _win_api()
 		data = (text.replace("\r\n", "\n").replace("\n", "\r\n") + "\0").encode("utf-16-le")
@@ -96,4 +84,4 @@ def write(text):
 			return
 		except (FileNotFoundError, subprocess.CalledProcessError):
 			continue
-	raise RuntimeError("no clipboard tool found (pip install pyperclip, or install wl-clipboard/xclip)")
+	raise RuntimeError("no clipboard tool found (install wl-clipboard, xclip or xsel)")

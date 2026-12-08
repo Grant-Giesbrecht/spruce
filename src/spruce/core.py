@@ -25,10 +25,6 @@ class RuleError(Exception):
 	"""A rule could not be found, loaded, or applied."""
 
 
-class MissingDependency(RuleError):
-	"""A rule needs an optional package that isn't installed."""
-
-
 ##############################################################################
 # Document model
 ##############################################################################
@@ -446,5 +442,5 @@ def apply_rule(doc, rule, ctx):
 	except (KeyError, TypeError) as e:
 		raise RuleError(f"{label}: malformed rule ({type(e).__name__}: {e})")
 	except RuleError as e:
-		raise type(e)(f"{label}: {e}") from None  # keep the type (eg. MissingDependency)
+		raise type(e)(f"{label}: {e}") from None  # keep the error's type
 	stack.pop()

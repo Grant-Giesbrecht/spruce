@@ -28,8 +28,6 @@ def test_rule_examples(name):
 	results = spruce.check_examples(name)
 	assert results, f"{name} has no [[examples]]; please add at least one"
 	for i, ok, expected, actual in results:
-		if ok is None:
-			pytest.skip(actual)  # optional dependency missing
 		assert actual == expected, f"{name} example #{i}"
 
 
@@ -41,8 +39,6 @@ def test_templates_load_and_pass(rtype, tmp_path):
 	results = spruce.check_examples(f"tmpl_{rtype}", allow_scripts=True)
 	assert results, f"the {rtype} template has no [[examples]]"
 	for i, ok, expected, actual in results:
-		if ok is None:
-			pytest.skip(actual)
 		assert actual == expected, f"{rtype} template example #{i}"
 
 

@@ -28,7 +28,7 @@ Rules that only make sense for one tool or lab are better shipped as a
 ## Contributing code
 
 ```
-pip install -e ".[dev]"     # includes Pygments, so the highlight tests run too
+pip install -e ".[dev]"
 pytest
 ```
 
@@ -42,8 +42,7 @@ pytest
   - `doc.expand_text(fn)`: turn each run of text into new text and markup.
   - `doc.add_prefix` / `doc.add_suffix`: add markup around everything.
   - Set `doc.html = True` if the rule emits HTML.
-- Raise `RuleError` for bad settings, and `MissingDependency` when an optional package is missing
-  (examples are then reported as skipped rather than failed).
+- Raise `RuleError` for bad settings; spruce adds the rule's name to the message.
 - A new rule type also needs a template in `src/spruce/templates/<type>.toml` (with a passing
   example; the tests check it) and a row in the README's rule-types table.
 - Rule lookup is in `registry.py`, the command line in `cli.py`, clipboard support in `clipboard.py`.

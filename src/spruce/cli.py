@@ -138,25 +138,20 @@ def cmd_add(files, project, force):
 def cmd_test(names, allow_scripts=False):
 	if not names:
 		names = [r["name"] for r in registry.all_rules() if not r["shadowed"] and "rule" in r and r["rule"].get("examples")]
-	failed = total = skipped = 0
+	failed = total = 0
 	for name in names:
 		results = check_examples(name, allow_scripts)
 		if not results:
 			print(f"  -    {name}: no [[examples]]")
 			continue
 		for i, ok, expected, actual in results:
-			if ok is None:
-				skipped += 1
-				print(f"  skip {name} #{i}: {actual}")
-				continue
 			total += 1
 			if ok:
 				print(f"  ok   {name} #{i}")
 			else:
 				failed += 1
 				print(f"  FAIL {name} #{i}\n    expected: {expected!r}\n    actual:   {actual!r}")
-	skip_note = f" ({skipped} skipped: missing optional dependencies)" if skipped else ""
-	print(f"\n{total - failed}/{total} examples passed{skip_note}")
+	print(f"\n{total - failed}/{total} examples passed")
 	return 1 if failed else 0
 
 

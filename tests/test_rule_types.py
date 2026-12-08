@@ -300,7 +300,6 @@ class TestTemplate:
 
 class TestHighlight:
 	def test_python_monokai(self):
-		pytest.importorskip("pygments")
 		out = fmt("def f():\n    return 'x'  # c\n", [{"type": "highlight", "language": "python"}])
 		assert '<span style="color: #66d9ef;">def</span>' in out
 		assert '<span style="color: #e6db74;">&#x27;x&#x27;</span>' in out or "<span style=\"color: #e6db74;\">'x'</span>" in out
@@ -308,41 +307,24 @@ class TestHighlight:
 		assert spruce.format_text(out, [{"type": "ansi", "strip_only": True}])  # still a string
 
 	def test_text_and_newlines_unchanged(self):
-		pytest.importorskip("pygments")
 		import re
 		src = "\n\nx = {'a': [1, 2]}\n\n\n"
 		out = fmt(src, [{"type": "highlight", "language": "python"}])
 		assert re.sub(r"<[^>]+>", "", out).replace("&#x27;", "'") == src
 
 	def test_language_variable_and_style(self):
-		pytest.importorskip("pygments")
 		out = fmt("fn main() {}", [{"type": "highlight", "language": "python", "style": "default"}], {"language": "rust"})
 		assert 'font-weight: bold;">fn</span>' in out  # rust keyword, bold in the default style
 
 	def test_markup_escaping_of_code(self):
-		pytest.importorskip("pygments")
 		out = fmt("<div>", [{"type": "highlight", "language": "html"}])
 		assert "&lt;" in out and "<div>" not in out
 
 	def test_unknown_language_and_style(self):
-		pytest.importorskip("pygments")
 		with pytest.raises(spruce.RuleError, match="language"):
 			fmt("x", [{"type": "highlight", "language": "klingon"}])
 		with pytest.raises(spruce.RuleError, match="style"):
 			fmt("x", [{"type": "highlight", "language": "python", "style": "nope"}])
-
-	def test_missing_pygments(self, monkeypatch):
-		import builtins
-		real_import = builtins.__import__
-
-		def fake_import(name, *args, **kwargs):
-			if name.startswith("pygments"):
-				raise ImportError(name)
-			return real_import(name, *args, **kwargs)
-		monkeypatch.setattr(builtins, "__import__", fake_import)
-		with pytest.raises(spruce.MissingDependency, match="spruce-text\\[highlight\\]"):
-			fmt("x", [{"type": "highlight", "language": "python"}])
-
 
 ##############################################################################
 # script
@@ -458,21 +440,6 @@ def test_generated_whitespace_keeps_words_apart():
 	rule = {"type": "template", "patterns": [{"regex": r"(\w+)=(\w+)", "template": "{1} is {2}"}]}
 	out = fmt("a=OK", [rule, {"type": "regex", "patterns": [{"regex": r"^\w+\s+(\w+)$", "styles": ["green"]}]}])
 	assert out == 'a is <span style="color: green;">OK</span>'
-
-
-def test_missing_dependency_survives_chains(monkeypatch, tmp_path):
-	# check_examples / --test rely on the error type to report a skip rather than a failure
-	from spruce.ruletypes import highlight
-	
-	def no_pygments():
-		raise spruce.MissingDependency("needs Pygments")
-	monkeypatch.setattr(highlight, "_pygments", no_pygments)
-	d = tmp_path / "user_rules"
-	d.mkdir()
-	(d / "hl.toml").write_text('type = "chain"\nrules = ["highlight_code"]\n[[examples]]\ninput = "x"\noutput = "x"\n')
-	with pytest.raises(spruce.MissingDependency):
-		fmt("x", ["hl"])
-	assert spruce.check_examples("hl") == [(1, None, "x", "hl: highlight_code: needs Pygments")]
 
 
 ##############################################################################

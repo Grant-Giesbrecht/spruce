@@ -1,4 +1,4 @@
-description = "Syntax-highlighted code block in HTML (needs: pip install \"spruce-text[highlight]\")"
+description = "Syntax-highlighted code block in HTML (-s language=rust; default python)"
 type = "chain"
 # Set the language with -s language=rust (default python; "auto" guesses).
 rules = ["highlight_code", "code_pre"]

@@ -11,7 +11,7 @@ license = "BSD-2-Clause"
 license-files = ["LICENSE"]
 authors = [{ name = "Grant Giesbrecht" }]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["pygments"]   # syntax highlighting (pure Python, no dependencies of its own)
 keywords = ["formatting", "text", "html", "obsidian", "console", "ansi", "syntax highlighting", "markdown", "table", "cli"]
 classifiers = [
 	"Environment :: Console",
@@ -21,10 +21,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-highlight = ["pygments"]    # for the `highlight` rule type (syntax highlighting)
-clipboard = ["pyperclip"]   # only needed if the built-in clipboard support doesn't work on your system
-all = ["pygments", "pyperclip"]
-dev = ["pytest", "pygments"]
+dev = ["pytest"]
 
 [project.scripts]
 spruce = "spruce.cli:main"

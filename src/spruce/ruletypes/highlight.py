@@ -1,4 +1,4 @@
-"""`highlight` rule type: syntax-highlight source code with Pygments (pip install "spruce-text[highlight]").
+"""`highlight` rule type: syntax-highlight source code with Pygments.
 
 Settings:
 	language = "auto"    a Pygments language name (python, rust, json, bash, ...) or "auto" to guess.
@@ -10,17 +10,15 @@ Colors are written as inline styles, so the result works anywhere HTML is render
 Combine with a `wrap` rule (or the built-in code_html chain) to put it in a <pre> block.
 """
 
-from ..core import MissingDependency, RuleError
+from ..core import RuleError
 
 
 def _pygments():
-	try:
-		import pygments.lexers
-		import pygments.styles
-		import pygments.util
-		return pygments
-	except ImportError:
-		raise MissingDependency('the highlight rule type needs Pygments: pip install "spruce-text[highlight]"')
+	# Imported on first use: loading Pygments takes a moment, and most runs don't highlight code
+	import pygments.lexers
+	import pygments.styles
+	import pygments.util
+	return pygments
 
 
 def token_css(style_def, background):

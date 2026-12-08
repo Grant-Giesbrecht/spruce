@@ -1,4 +1,4 @@
-description = "Syntax-highlight code with Pygments (needs: pip install \"spruce-text[highlight]\"; -s language=...)"
+description = "Syntax-highlight code with Pygments (-s language=...; default: guess)"
 type = "highlight"
 language = "auto"
 style = "monokai"

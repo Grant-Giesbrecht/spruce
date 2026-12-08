@@ -1,11 +1,9 @@
 # spruce
 
-**Spruce up plain text.** `spruce` applies a sequence of formatting *rules* to text from a file, a pipe,
+**Format plain text.** `spruce` applies a sequence of formatting *rules* to text from a file, a pipe,
 or your clipboard. Rules are small TOML files that are easy to write, share and test.
 
-The motivating use case: turning console output into colored, collapsible HTML that renders nicely in
-[Obsidian](https://obsidian.md) notes, while keeping the original indentation.
-
+An example usecase would be to format plain text with HTML tags:
 ```
 saved run3.png                                  <details>
   path:  \\server\data\run3.png        ──►      <summary style="color: #9e9e9e;">Console Log Output (Click to expand)</summary>
@@ -20,15 +18,11 @@ saved run3.png                                  <details>
 
 ```
 pip install spruce-text        # from PyPI (installs the `spruce` command)
-pip install -e ".[dev]"        # from a clone, for development
+pip install -e ".[dev]"        # from a clone, for development (adds pytest)
 ```
 
-Requires Python 3.11+. No required dependencies. Optional extras:
-
-- `pip install "spruce-text[highlight]"`: Pygments, for the syntax-highlighting rules
-- `pip install "spruce-text[clipboard]"`: pyperclip, a fallback if the built-in clipboard support
-  (Windows, macOS `pbcopy`, Linux `wl-clipboard`/`xclip`/`xsel`) doesn't work on your system
-- `pip install "spruce-text[all]"`: both
+Requires Python 3.11+. The only dependency is Pygments (for syntax highlighting). Clipboard
+support is built in for Windows and macOS; on Linux it uses `wl-clipboard`, `xclip` or `xsel`.
 
 ## Quick start
 
@@ -84,7 +78,7 @@ spruce --list                               # see every available rule
 | `autolink` | Make URLs of any scheme (`https://`, `nebula://`, ...) and `[[wikilinks]]` clickable |
 | `autolink_paths` | Make Windows, network (`\\server\share`) and drive paths clickable `file:` links |
 | `code_fence` | Wrap text in a Markdown code block (`-s lang=python`) |
-| **Code** (needs `pip install "spruce-text[highlight]"`) | |
+| **Code** | |
 | `code_html` | Syntax-highlighted code in a dark `<pre>` block (`-s language=rust`; default python) |
 | `highlight_code` | Just the syntax highlighting (monokai colors), no block |
 | `code_pre` | Just the dark `<pre>` block |
